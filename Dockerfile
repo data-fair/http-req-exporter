@@ -1,27 +1,28 @@
 ######################################
 # Stage: nodejs dependencies and build
-FROM node:16.20.2-alpine3.18 AS builder
+FROM node:26.13.0-alpine3.24@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS builder
 
 WORKDIR /webapp
 ADD package.json .
 ADD package-lock.json .
 # use clean-modules on the same line as npm ci to be lighter in the cache
-RUN npm ci &&\
- ./node_modules/.bin/clean-modules --yes --exclude "**/.eslintrc.json"
+RUN npm ci
 # Adding server files
 ADD server server
+ADD eslint.config.js .
 
 # Check quality
 ADD .gitignore .gitignore
 RUN npm run lint
 
-# Cleanup /webapp/node_modules so it can be copied by next stage
-RUN npm prune --production && \
+# Cleanup node_modules so it can be copied by next stage
+RUN ./node_modules/.bin/clean-modules --yes && \
+    npm prune --production && \
     rm -rf node_modules/.cache
 
 ##################################
 # Stage: main nodejs service stage
-FROM node:16.20.2-alpine3.18
+FROM builder
 MAINTAINER "contact@koumoul.com"
 
 WORKDIR /webapp

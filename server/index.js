@@ -3,7 +3,7 @@ const express = require('express')
 const client = require('prom-client')
 const http = require('http')
 const https = require('https')
-const CacheableLookup = require('cacheable-lookup')
+const CacheableLookup = require('cacheable-lookup').default
 const eventToPromise = require('event-to-promise')
 const debug = require('debug')('exporter')
 const asyncWrap = require('./utils/async-wrap')
@@ -16,7 +16,7 @@ cacheableLookup.install(httpAgent)
 cacheableLookup.install(httpsAgent)
 const axios = require('axios').create({ httpAgent, httpsAgent })
 axios.interceptors.request.use(config => {
-  config.headers.common.referer = 'http-req-exporter'
+  config.headers.set('referer', 'http-req-exporter')
   return config
 })
 axios.interceptors.response.use(response => response, error => {
