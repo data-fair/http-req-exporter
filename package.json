@@ -23,7 +23,7 @@
   },
   "homepage": "https://github.com/data-fair/http-req-exporter#readme",
   "dependencies": {
-    "axios": "^1.21.0",
+    "axios": "^1.22.0",
     "cacheable-lookup": "^7.0.0",
     "config": "^5.0.1",
     "debug": "^4.4.3",
